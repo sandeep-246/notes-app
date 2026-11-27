@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<!-- Created by Sandeep. Copyright 2026 Sandeep. All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Sandeep">
+<meta name="copyright" content="Sandeep">
+<meta name="theme-color" content="#FBF6EA">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Notes">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF6EA; --card:#FFFFFF; --ink:#2B2622; --soft:#6F655C; --accent:#2F6F5E; --onaccent:#FFFFFF; --line:rgba(43,38,34,.16);
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#1B1815; --card:#262220; --ink:#F1EBE3; --soft:#A79C91; --accent:#6FC3AB; --onaccent:#10211C; --line:rgba(241,235,227,.18); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1B1815; --card:#262220; --ink:#F1EBE3; --soft:#A79C91; --accent:#6FC3AB; --onaccent:#10211C; --line:rgba(241,235,227,.18); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px); overscroll-behavior:none}
+body{
+  margin:0; min-height:100vh; min-height:100dvh; overscroll-behavior:none; touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none;
+  background-color:var(--bg); color:var(--ink); font-family:"Lora",Georgia,serif;
+  display:flex; flex-direction:column; align-items:center;
+}
+[hidden]{display:none !important}
+.screen{width:100%; max-width:440px; flex:1; padding:26px 18px 24px; display:flex; flex-direction:column; align-items:center; gap:14px}
+.center{justify-content:center}
+h1{margin:0; font-size:2.6rem; line-height:1.1; font-weight:600; text-align:center}
+h2{margin:0; font-size:1.8rem; line-height:1.1; font-weight:600; text-align:center}
+p{margin:0}
+.hint{color:var(--soft)}
+.msg{color:var(--soft); text-align:center; min-height:1.3rem; font-size:.95rem}
+
+#splash{cursor:pointer; gap:14px; position:relative}
+.copy{position:absolute; left:0; right:0; bottom:16px; text-align:center; font-size:.85rem; color:var(--soft)}
+.icon{width:140px; height:140px; border-radius:34px; background:var(--card); border:3px solid var(--ink); padding:18px}
+.icon svg{width:100%; height:100%; overflow:visible}
+.pop{animation:pop .6s ease-out both}
+@keyframes pop{from{transform:scale(.7); opacity:0}to{transform:none; opacity:1}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}}
+
+.btn{
+  font:inherit; font-size:1.15rem; font-weight:500; width:100%; max-width:300px; padding:11px 18px; cursor:pointer;
+  background:var(--card); color:var(--ink); border:2px solid var(--ink); border-radius:999px;
+}
+.btn.main{background:var(--accent); border-color:var(--accent); color:var(--onaccent)}
+.btn:focus-visible,.chip:focus-visible,.note:focus-visible,.ib:focus-visible,.fab:focus-visible,.pmenu button:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+
+.bar{width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:48px}
+.logo{font-size:2rem; text-align:left}
+.tb{flex:1; font-weight:600; font-size:1.1rem}
+.acts{display:flex; gap:8px}
+.ib{width:44px; height:44px; border-radius:50%; border:0; background:transparent; color:var(--ink); display:grid; place-items:center; cursor:pointer; flex:0 0 auto}
+.ib svg,.fab svg{width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.ib.ok{background:var(--accent); color:var(--onaccent)}
+.more{position:relative}
+.pmenu{position:absolute; right:0; top:48px; z-index:5; min-width:150px; padding:6px; background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.pmenu button{display:block; width:100%; text-align:left; font:inherit; font-size:1.05rem; padding:10px 12px; background:transparent; color:var(--ink); border:0; border-radius:10px; cursor:pointer}
+.pmenu button:hover{background:var(--line)}
+
+.search{display:flex; align-items:center; gap:10px; width:100%; padding:0 16px; background:var(--card); border:1px solid var(--line); border-radius:999px; color:var(--soft)}
+.search:focus-within{outline:2px solid var(--accent)}
+.search svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; flex:0 0 auto}
+.search input{flex:1; min-width:0; border:0; background:transparent; font:inherit; font-size:1.05rem; padding:12px 0; color:var(--ink); outline:none; -webkit-user-select:text; user-select:text}
+
+.chips{display:flex; flex-wrap:wrap; gap:8px; width:100%}
+.chips.scroll{flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; padding-bottom:2px}
+.chips.scroll::-webkit-scrollbar{display:none}
+.chip{
+  font:inherit; font-size:.9rem; padding:5px 12px; border:1.5px solid var(--line); border-radius:999px; flex:0 0 auto;
+  background:var(--card); color:var(--ink); cursor:pointer; display:inline-flex; align-items:center; gap:6px;
+}
+.chip[aria-pressed="true"]{background:var(--ink); border-color:var(--ink); color:var(--bg)}
+.dot{width:10px; height:10px; border-radius:50%; display:inline-block}
+
+.grid{width:100%; column-count:2; column-gap:10px}
+.note{
+  display:block; width:100%; text-align:left; font:inherit; color:var(--ink); cursor:pointer; break-inside:avoid; margin:0 0 10px;
+  background:var(--card); background:color-mix(in srgb,var(--c) 16%,var(--card));
+  border:1px solid var(--line); border-top:5px solid var(--c); border-radius:14px; padding:10px 12px;
+}
+.note b{display:block; font-weight:600; font-size:1.02rem; overflow-wrap:anywhere}
+.note .sn{display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; color:var(--soft); font-size:.9rem; margin-top:3px; overflow-wrap:anywhere}
+.note .mt{display:block; color:var(--soft); font-size:.75rem; margin-top:8px}
+.fab{
+  position:sticky; bottom:18px; align-self:flex-end; margin-top:auto; width:60px; height:60px; border-radius:50%; border:0; cursor:pointer;
+  background:var(--accent); color:var(--onaccent); display:grid; place-items:center; box-shadow:0 6px 18px rgba(0,0,0,.28);
+}
+.fab svg{width:28px; height:28px; stroke-width:2.4}
+
+.ed-title{
+  width:100%; border:0; border-bottom:1px solid var(--line); background:transparent; color:var(--ink);
+  font:inherit; font-size:1.6rem; font-weight:600; padding:6px 0 10px; outline:none; -webkit-user-select:text; user-select:text;
+}
+.ed-body{
+  width:100%; flex:1; min-height:45vh; border:0; background:transparent; color:var(--ink); resize:none; outline:none;
+  font:inherit; font-size:1.1rem; line-height:1.6; padding:4px 0; -webkit-user-select:text; user-select:text;
+}
+.ed-title::placeholder,.ed-body::placeholder{color:var(--soft); opacity:.8}
+.card{background:var(--card); border:1px solid var(--line); border-radius:20px; padding:18px; width:100%}
+.help{display:flex; flex-direction:column; gap:10px; font-size:1rem; line-height:1.5}
+
+.modal{position:fixed; inset:0; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; padding:20px; z-index:10}
+.box{background:var(--bg); border:3px solid var(--ink); border-radius:18px; padding:24px; width:100%; max-width:300px; display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center}
+.box h2{font-size:1.6rem}
+</style>
+</head>
+<body>
+
+<section id="splash" class="screen center" aria-label="Notes">
+  <div class="icon pop">
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <rect x="14" y="8" width="56" height="78" rx="7" fill="#fff" stroke="#2B2622" stroke-width="4"/>
+      <path d="M26 28H58M26 42H58M26 56H58M26 70H44" stroke="#2F6F5E" stroke-width="4" stroke-linecap="round"/>
+      <path d="M58 88L66 56L80 62L66 86Z" fill="#E3A72F" stroke="#2B2622" stroke-width="3" stroke-linejoin="round" transform="rotate(14 66 72)"/>
+    </svg>
+  </div>
+  <h1>Notes</h1>
+  <p class="hint">Tap to start</p>
+  <p class="copy">&copy; 2026 Sandeep. All rights reserved.</p>
+</section>
+
+<section id="list" class="screen" hidden>
+  <div class="bar">
+    <h1 class="logo">Notes</h1>
+    <div class="more">
+      <button type="button" class="ib" id="bMore" aria-label="More options" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.8" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.8" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <div class="pmenu" id="pMenu" hidden>
+        <button type="button" id="bHelp">Help</button>
+        <button type="button" id="bQuit">Quit</button>
+      </div>
+    </div>
+  </div>
+  <label class="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input id="q" type="search" placeholder="Search notes" autocomplete="off" aria-label="Search notes">
+  </label>
+  <div class="chips scroll" id="fChips"></div>
+  <p class="msg" id="count"></p>
+  <p class="msg" id="empty" hidden></p>
+  <div class="grid" id="nList"></div>
+  <button type="button" class="fab" id="bAdd" aria-label="New note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+</section>
+
+<section id="editor" class="screen" hidden>
+  <div class="bar">
+    <button type="button" class="ib" id="bEBack" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
+    <span class="tb" id="eHead">New note</span>
+    <div class="acts">
+      <button type="button" class="ib" id="bDel" aria-label="Delete note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+      <button type="button" class="ib ok" id="bSaveNote" aria-label="Save note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+    </div>
+  </div>
+  <input class="ed-title" id="eTitle" type="text" placeholder="Title" autocomplete="off" aria-label="Title">
+  <div class="chips" id="eChips"></div>
+  <textarea class="ed-body" id="eBody" placeholder="Write your note here" aria-label="Note text"></textarea>
+  <p class="msg" id="eMsg" aria-live="polite"></p>
+</section>
+
+<section id="help" class="screen" hidden>
+  <div class="bar">
+    <button type="button" class="ib" id="bHelpBack" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
+    <span class="tb">How it works</span>
+    <span style="width:44px"></span>
+  </div>
+  <div class="card help">
+    <p>Tap the <b>+</b> button to write a new note. Add a title and text, pick a category and tap the <b>tick</b> to save.</p>
+    <p>Type in the search box to find a note, or tap a category to see only those notes.</p>
+    <p>Tap a note to edit it. Use the bin icon inside a note to delete it.</p>
+    <p>Your notes are saved on this device only.</p>
+  </div>
+</section>
+
+<section id="bye" class="screen center" hidden>
+  <h2>Thanks for using Notes</h2>
+  <p class="hint">You can close this tab now.</p>
+  <button type="button" class="btn main" id="bAgain">Back to notes</button>
+</section>
+
+<div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" hidden>
+  <div class="box">
+    <h2 id="mTitle"></h2>
+    <button type="button" class="btn main" id="mOk"></button>
+    <button type="button" class="btn" id="mCancel">Cancel</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var KEY="sandeep-notes";
+  var CATS=[["General","#9A8F85"],["Personal","#E0707A"],["Work","#4F8FD6"],["Ideas","#E3A72F"],["Study","#6BAA75"]];
+  var $=function(id){return document.getElementById(id)};
+  var screens=["splash","list","editor","help","bye"];
+  var notes=[],filterCat="All",editing=null,editCat="General",dirty=false,modalOk=null;
+
+  function load(){try{var n=JSON.parse(localStorage.getItem(KEY)||"[]");notes=Array.isArray(n)?n:[]}catch(e){notes=[]}}
+  function persist(){try{localStorage.setItem(KEY,JSON.stringify(notes))}catch(e){}}
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+  function colorOf(cat){for(var i=0;i<CATS.length;i++)if(CATS[i][0]===cat)return CATS[i][1];return CATS[0][1]}
+  function closeMenu(){$("pMenu").hidden=true;$("bMore").setAttribute("aria-expanded","false")}
+  function show(id){
+    closeMenu();
+    screens.forEach(function(s){$(s).hidden=(s!==id)});
+    window.scrollTo(0,0);
+    if(id==="list")renderList();
+  }
+
+  function buildChips(box,withAll,sel,onPick){
+    box.innerHTML="";
+    var names=(withAll?[["All",""]]:[]).concat(CATS);
+    names.forEach(function(c){
+      var b=el("button","chip");b.type="button";
+      b.setAttribute("aria-pressed",c[0]===sel?"true":"false");
+      if(c[1]){var d=el("span","dot");d.style.background=c[1];b.appendChild(d)}
+      b.appendChild(document.createTextNode(c[0]));
+      b.addEventListener("click",function(){onPick(c[0])});
+      box.appendChild(b);
+    });
+  }
+
+  function renderList(){
+    buildChips($("fChips"),true,filterCat,function(c){filterCat=c;renderList()});
+    var q=$("q").value.trim().toLowerCase();
+    var items=notes.filter(function(n){
+      if(filterCat!=="All"&&n.cat!==filterCat)return false;
+      return !q||(n.title+" "+n.body).toLowerCase().indexOf(q)>-1;
+    }).sort(function(a,b){return b.updated-a.updated});
+    $("count").textContent=items.length?items.length+(items.length===1?" note":" notes"):"";
+    var box=$("nList");box.innerHTML="";
+    var empty=$("empty");
+    empty.hidden=items.length>0;
+    if(!items.length)empty.textContent=notes.length?"No notes match your search.":"No notes yet. Tap the + button to write your first one.";
+    items.forEach(function(n){
+      var b=el("button","note");b.type="button";b.style.setProperty("--c",colorOf(n.cat));
+      b.appendChild(el("b",null,n.title||"Untitled"));
+      var sn=n.body.replace(/\s+/g," ").slice(0,160);
+      if(sn)b.appendChild(el("span","sn",sn));
+      var d=new Date(n.updated).toLocaleDateString(undefined,{day:"numeric",month:"short"});
+      b.appendChild(el("span","mt",n.cat+" \u00B7 "+d));
+      b.addEventListener("click",function(){openEditor(n)});
+      box.appendChild(b);
+    });
+  }
+
+  function pickEdit(c){editCat=c;dirty=true;buildChips($("eChips"),false,editCat,pickEdit)}
+  function openEditor(n){
+    editing=n||null;
+    $("eHead").textContent=n?"Edit note":"New note";
+    $("eTitle").value=n?n.title:"";$("eBody").value=n?n.body:"";
+    editCat=n?n.cat:"General";
+    buildChips($("eChips"),false,editCat,pickEdit);
+    $("bDel").hidden=!n;$("eMsg").textContent="";dirty=false;
+    show("editor");
+    if(!n)$("eTitle").focus();
+  }
+  function confirmBox(title,okLabel,fn){
+    $("mTitle").textContent=title;$("mOk").textContent=okLabel;modalOk=fn;
+    $("modal").hidden=false;$("mCancel").focus();
+  }
+
+  var splashTimer=setTimeout(goHome,2400);
+  function goHome(){clearTimeout(splashTimer);if(!$("splash").hidden)show("list")}
+  $("splash").addEventListener("click",goHome);
+  $("splash").tabIndex=0;
+  $("splash").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" ")goHome()});
+
+  $("bAdd").addEventListener("click",function(){openEditor(null)});
+  $("bMore").addEventListener("click",function(e){
+    e.stopPropagation();
+    var open=$("pMenu").hidden;
+    $("pMenu").hidden=!open;$("bMore").setAttribute("aria-expanded",open?"true":"false");
+  });
+  document.addEventListener("click",function(e){if(!$("pMenu").hidden&&!$("pMenu").contains(e.target))closeMenu()});
+  $("bHelp").addEventListener("click",function(){show("help")});
+  $("bQuit").addEventListener("click",function(){show("bye");try{window.close()}catch(e){}});
+  $("bAgain").addEventListener("click",function(){show("list")});
+  $("bHelpBack").addEventListener("click",function(){show("list")});
+  $("q").addEventListener("input",renderList);
+  $("eTitle").addEventListener("input",function(){dirty=true});
+  $("eBody").addEventListener("input",function(){dirty=true});
+
+  $("bEBack").addEventListener("click",function(){
+    if(dirty)confirmBox("Discard your changes?","Discard",function(){show("list")});
+    else show("list");
+  });
+  $("bDel").addEventListener("click",function(){
+    confirmBox("Delete this note?","Delete",function(){
+      notes=notes.filter(function(x){return x!==editing});persist();show("list");
+    });
+  });
+  $("bSaveNote").addEventListener("click",function(){
+    var t=$("eTitle").value.trim(),b=$("eBody").value.trim();
+    if(!t&&!b){$("eMsg").textContent="Write something first.";return}
+    if(editing){editing.title=t;editing.body=b;editing.cat=editCat;editing.updated=Date.now()}
+    else notes.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:t,body:b,cat:editCat,updated:Date.now()});
+    persist();dirty=false;show("list");
+  });
+  $("mOk").addEventListener("click",function(){$("modal").hidden=true;var f=modalOk;modalOk=null;if(f)f()});
+  $("mCancel").addEventListener("click",function(){$("modal").hidden=true;modalOk=null});
+
+  load();
+  show("splash");
+})();
+</script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script>
+</body>
+</html>
