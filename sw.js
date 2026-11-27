@@ -1,4 +1,4 @@
-const CACHE = "notes-v2";
+const CACHE = "notes-v3";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {

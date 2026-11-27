@@ -276,7 +276,7 @@ p{margin:0}
     $("modal").hidden=false;$("mCancel").focus();
   }
 
-  var splashTimer=setTimeout(goHome,2400);
+  var splashTimer=null;
   function goHome(){clearTimeout(splashTimer);if(!$("splash").hidden)show("list")}
   $("splash").addEventListener("click",goHome);
   $("splash").tabIndex=0;
